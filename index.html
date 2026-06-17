@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, orientation=landscape">
+    <title>ROV Deep-Sea Exploration Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="rov-interface">
+        <canvas id="viewport"></canvas>
+
+        <div class="overlay vignette"></div>
+        <div class="overlay scanlines"></div>
+
+        <div class="reticle">
+            <div class="aim-point"></div>
+            <div class="interaction-prompt" id="prompt">INTERAGIR [E]</div>
+        </div>
+
+        <header class="hud-header">
+            <div class="hud-block mobile-hide">
+                <span class="label">SYS STATUS:</span>
+                <span class="value critical-pulse">ONLINE // LINK OK</span>
+            </div>
+            
+            <div class="hud-block text-center mission-panel">
+                <span class="label">MISSÃO ATUAL</span>
+                <div id="mission-desc" class="value text-cyan">LOCALIZAR CAIXA PRETA NO FUNDO DO OCEANO</div>
+                <div id="mission-progress" class="sub-label">PROGRESSO: 0%</div>
+            </div>
+
+            <div class="hud-block mobile-telemetry">
+                <div class="tel-item"><span class="lbl">PROF:</span> <span id="hud-depth-mob" class="val">3450m</span></div>
+                <div class="tel-item"><span class="lbl">VEL:</span> <span id="hud-speed-mob" class="val">0.0kn</span></div>
+                <div class="tel-item"><span class="lbl">BAT:</span> <span id="hud-battery-mob" class="val text-cyan">100%</span></div>
+            </div>
+
+            <div class="hud-block text-right mobile-hide">
+                <span class="label">COORDENADAS</span>
+                <span id="hud-coords" class="value monospace">X: 0.00 | Z: 0.00</span>
+            </div>
+        </header>
+
+        <aside class="hud-sidebar left-bar">
+            <div class="gauge-container">
+                <span class="label">PROFUNDIDADE</span>
+                <div class="digital-display" id="hud-depth">3450 m</div>
+                <div class="bar-gauge"><div id="bar-depth" class="bar-fill" style="height: 75%;"></div></div>
+            </div>
+            <div class="gauge-container">
+                <span class="label">VELOCIDADE</span>
+                <div class="digital-display" id="hud-speed">0.0 kn</div>
+                <div class="bar-gauge"><div id="bar-speed" class="bar-fill" style="height: 0%;"></div></div>
+            </div>
+        </aside>
+
+        <aside class="hud-sidebar right-bar">
+            <div class="gauge-container">
+                <span class="label">BATERIA</span>
+                <div class="digital-display text-cyan" id="hud-battery">100%</div>
+                <div class="bar-gauge"><div id="bar-battery" class="bar-fill bg-cyan" style="height: 100%;"></div></div>
+            </div>
+            <div class="gauge-container">
+                <span class="label">SINAL RIG</span>
+                <div class="digital-display" id="hud-signal">98.4%</div>
+                <div class="bar-gauge"><div id="bar-signal" class="bar-fill" style="height: 98%;"></div></div>
+            </div>
+        </aside>
+
+        <footer class="hud-footer">
+            <div class="footer-left" id="radar-desktop-container">
+                <div class="sonar-widget" id="sonar-box">
+                    <canvas id="sonar-canvas" width="110" height="110"></canvas>
+                    <div class="sonar-label">RAIO SONAR ATIVO</div>
+                </div>
+            </div>
+            
+            <div class="footer-center" id="log-box">
+                <div class="log-line">> Inicializando link neural...</div>
+            </div>
+
+            <div class="footer-right">
+                <div class="watermark">PROTÓTIPO ROV v4.02</div>
+            </div>
+        </footer>
+
+        <div id="mobile-controls">
+            <div id="joystick-zone">
+                <div id="joystick-base">
+                    <div id="joystick-handle"></div>
+                </div>
+            </div>
+            
+            <div class="action-pad">
+                <button id="btn-interact" class="control-btn action-btn">E</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

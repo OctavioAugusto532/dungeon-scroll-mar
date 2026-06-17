@@ -1,0 +1,239 @@
+:root {
+    --bg-dark: #020813;
+    --cyan-glow: #00f3ff;
+    --cyan-dim: rgba(0, 243, 255, 0.3);
+    --sonar-green: #00ff66;
+    --text-main: #c4f4ff;
+    --alert-orange: #ff6a00;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    font-family: 'Courier New', Courier, monospace;
+    color: var(--text-main);
+}
+
+#rov-interface {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#viewport {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background: radial-gradient(circle at center, #04142c 0%, #010712 100%);
+}
+
+.overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 10;
+}
+.vignette {
+    background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.85) 95%);
+    box-shadow: inset 0 0 100px rgba(0, 243, 255, 0.15);
+}
+.scanlines {
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+    background-size: 100% 4px;
+}
+
+/* HUD Header */
+.hud-header {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: linear-gradient(to bottom, rgba(2, 8, 19, 0.9), transparent);
+    border-bottom: 1px solid var(--cyan-dim);
+}
+.hud-block { min-width: 180px; }
+.mobile-telemetry { display: none; } /* Oculto no desktop */
+
+.label { font-size: 10px; color: var(--cyan-dim); display: block; letter-spacing: 2px; }
+.value { font-size: 16px; font-weight: bold; text-shadow: 0 0 8px var(--cyan-glow); }
+.text-cyan { color: var(--cyan-glow); }
+.monospace { font-family: monospace; }
+.sub-label { font-size: 10px; color: var(--cyan-dim); margin-top: 2px; }
+
+/* Sidebars Fixo */
+.hud-sidebar {
+    position: absolute;
+    top: 25%;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    background: rgba(2, 8, 19, 0.6);
+    padding: 12px;
+    border: 1px solid var(--cyan-dim);
+    border-radius: 4px;
+}
+.left-bar { left: 20px; border-left: 4px solid var(--cyan-glow); }
+.right-bar { right: 20px; border-right: 4px solid var(--cyan-glow); }
+
+.gauge-container { display: flex; flex-direction: column; align-items: center; }
+.digital-display { font-size: 18px; margin: 4px 0; font-weight: bold; }
+.bar-gauge { width: 10px; height: 100px; background: rgba(0,0,0,0.5); border: 1px solid var(--cyan-dim); position: relative; }
+.bar-fill { width: 100%; position: absolute; bottom: 0; background: var(--sonar-green); box-shadow: 0 0 6px var(--sonar-green); }
+.bg-cyan { background: var(--cyan-glow); box-shadow: 0 0 6px var(--cyan-glow); }
+
+/* Retículo Central */
+.reticle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 5; pointer-events: none; text-align: center; }
+.aim-point { width: 8px; height: 8px; border: 2px solid var(--cyan-glow); border-radius: 50%; margin: 0 auto; }
+.interaction-prompt { margin-top: 12px; background: rgba(0,0,0,0.85); padding: 4px 10px; border: 1px solid var(--alert-orange); color: var(--alert-orange); font-size: 11px; font-weight: bold; border-radius: 3px; display: none; }
+
+/* Footer */
+.hud-footer {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 30px;
+    background: linear-gradient(to top, rgba(2, 8, 19, 0.9), transparent);
+    border-top: 1px solid var(--cyan-dim);
+}
+.sonar-widget { display: flex; flex-direction: column; align-items: center; }
+#sonar-canvas { border-radius: 50%; background: rgba(0, 10, 5, 0.7); border: 1px solid var(--sonar-green); }
+.sonar-label { font-size: 8px; color: var(--sonar-green); margin-top: 3px; }
+#log-box { width: 40%; height: 50px; overflow: hidden; font-size: 11px; color: #8ab4f8; background: rgba(0,0,0,0.4); padding: 6px; border: 1px solid rgba(138, 180, 248, 0.15); }
+.watermark { font-size: 9px; color: rgba(196, 244, 255, 0.3); text-align: right; }
+
+/* CONTROLES MOBILE COMPLETAMENTE REESTRUTURADOS */
+#mobile-controls {
+    display: none; /* Escondido por padrão no PC */
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    width: 100%;
+    justify-content: space-between;
+    padding: 0 40px;
+    align-items: flex-end;
+    box-sizing: border-box;
+    pointer-events: none; 
+    z-index: 100;
+}
+
+/* ESTRUTURA DO JOYSTICK VIRTUAL */
+#joystick-zone {
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+}
+#joystick-base {
+    width: 90px;
+    height: 90px;
+    background: rgba(0, 243, 255, 0.05);
+    border: 2px solid rgba(0, 243, 255, 0.25);
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+}
+#joystick-handle {
+    width: 42px;
+    height: 42px;
+    background: rgba(0, 243, 255, 0.3);
+    border: 2px solid var(--cyan-glow);
+    border-radius: 50%;
+    position: absolute;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+    transition: transform 0.05s ease-out;
+}
+
+.action-pad { pointer-events: auto; }
+.control-btn {
+    user-select: none;
+    -webkit-user-select: none;
+}
+.action-btn {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: rgba(255, 106, 0, 0.12);
+    border: 2px solid var(--alert-orange);
+    color: var(--alert-orange);
+    font-weight: bold;
+    font-size: 24px;
+    box-shadow: 0 0 12px rgba(255, 106, 0, 0.3);
+}
+.action-btn:active {
+    background: rgba(255, 106, 0, 0.5);
+    color: #fff;
+}
+
+@keyframes pulse { from { opacity: 0.6; } to { opacity: 1; } }
+.critical-pulse { animation: pulse 0.5s infinite alternate; }
+
+/* MEDIA QUERY DISPOSITIVOS MOBILE (PREFERÊNCIA LANDSCAPE) */
+@media (max-width: 1024px) {
+    #mobile-controls { display: flex; } /* Revela botões */
+    .hud-sidebar, .mobile-hide, #log-box, .watermark { display: none !important; } /* Destrói poluição visual */
+    
+    .hud-footer { border: none; background: transparent; pointer-events: none; }
+    
+    /* Move o Sonar de forma inteligente para o topo direito */
+    .sonar-widget {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        z-index: 999;
+        background: rgba(2, 8, 19, 0.85);
+        padding: 6px;
+        border-radius: 50%;
+        border: 1px solid var(--cyan-dim);
+        pointer-events: auto;
+    }
+    #sonar-canvas { width: 75px; height: 75px; }
+    .sonar-label { display: none; } /* Remove texto do sonar para limpar */
+
+    /* Painel Central Ajustado */
+    .mission-panel {
+        text-align: left;
+        min-width: unset;
+        flex: 1;
+    }
+    #mission-desc { font-size: 13px; }
+
+    /* Exibe a telemetria compacta inline no topo */
+    .mobile-telemetry {
+        display: flex;
+        gap: 15px;
+        margin-right: 100px; /* Abre espaço para o sonar fixado */
+        font-family: monospace;
+    }
+    .tel-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+    .tel-item .lbl { font-size: 8px; color: var(--cyan-dim); }
+    .tel-item .val { font-size: 13px; font-weight: bold; }
+}
